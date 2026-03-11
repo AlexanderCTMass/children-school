@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>Расписание 1 «А» — слайдер по дням</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Montserrat', 'Roboto', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(145deg, #0b1a30 0%, #1b3b5c 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 10px;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-image: radial-gradient(circle at 30% 40%, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+                              radial-gradient(circle at 70% 80%, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+            background-size: 50px 50px;
+            pointer-events: none;
+        }
+
+        .slider-container {
+            width: 100%;
+            max-width: 480px;
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(4px);
+            border-radius: 40px 40px 36px 36px;
+            padding: 18px 12px 25px 12px;
+            box-shadow: 0 30px 40px rgba(0, 0, 0, 0.6), 0 0 0 2px rgba(100, 180, 255, 0.2) inset;
+            border: 1px solid rgba(90, 180, 255, 0.3);
+            position: relative;
+        }
+
+        /* заголовок */
+        .header-title {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            padding: 0 8px;
+        }
+
+        .header-title h1 {
+            font-size: 28px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #c0e0ff, #a0d0ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 10px #3f7eb0;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .header-title h1 span {
+            font-size: 32px;
+            filter: drop-shadow(0 0 5px gold);
+        }
+
+        .badge {
+            background: #143850;
+            border-radius: 40px;
+            padding: 6px 16px;
+            border: 2px solid #4fa3e0;
+        }
+
+        .badge p {
+            color: white;
+            font-weight: 700;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        /* навигация по дням */
+        .day-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 15px 5px 20px 5px;
+            gap: 8px;
+        }
+
+        .nav-arrow {
+            background: #0f2a40;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            color: #ffde9e;
+            border: 2px solid #4fa3e0;
+            box-shadow: 0 4px 0 #094256;
+            cursor: pointer;
+            transition: 0.1s ease;
+            user-select: none;
+            touch-action: manipulation;
+        }
+
+        .nav-arrow:active {
+            transform: translateY(4px);
+            box-shadow: none;
+        }
+
+        .day-indicator {
+            flex: 1;
+            text-align: center;
+            background: #1a4b6e;
+            border-radius: 60px;
+            padding: 12px 8px;
+            border: 2px solid #ffd966;
+            box-shadow: 0 0 15px #f5b342;
+        }
+
+        .day-name {
+            font-size: 28px;
+            font-weight: 800;
+            color: #fff9dd;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            text-shadow: 0 2px 0 #0a2a40;
+            line-height: 1.2;
+        }
+
+        .day-date {
+            font-size: 16px;
+            color: #c5e2ff;
+            margin-top: 4px;
+        }
+
+        /* карточка дня */
+        .day-card {
+            background: rgba(8, 28, 44, 0.85);
+            backdrop-filter: blur(4px);
+            border-radius: 48px;
+            padding: 22px 16px;
+            border: 2px solid #3080c0;
+            box-shadow: 0 12px 0 #082939, inset 0 0 20px #1f4f75;
+            margin-bottom: 25px;
+        }
+
+        .lesson-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 18px;
+            background: #0e324a;
+            border-radius: 100px;
+            padding: 8px 16px 8px 8px;
+            border: 1px solid #3b9bd7;
+            box-shadow: 0 5px 0 #06212e;
+        }
+
+        .lesson-time {
+            background: #195a7a;
+            border-radius: 60px;
+            padding: 10px 16px;
+            min-width: 95px;
+            text-align: center;
+            color: #fff0b5;
+            font-weight: 700;
+            font-size: 17px;
+            border: 1px solid #ffd966;
+            margin-right: 12px;
+            box-shadow: inset 0 -2px 0 #0f3a50;
+        }
+
+        .lesson-name {
+            flex: 1;
+            color: white;
+            font-size: 20px;
+            font-weight: 600;
+            text-align: left;
+            padding-left: 5px;
+            letter-spacing: 0.3px;
+        }
+
+        .special-lesson {
+            background: #17435f !important;
+            border: 2px solid #f3b33d;
+        }
+
+        .special-lesson .lesson-time {
+            background: #c77d1f;
+            color: #fff2b5;
+            border-color: #ffd966;
+        }
+
+        .lunch-break {
+            background: #1f4d6b;
+            border: 2px solid #f3b33d;
+            margin: 20px 0;
+        }
+
+        .lunch-break .lesson-time {
+            background: #b17317;
+            color: #ffe88c;
+        }
+
+        .no-lesson {
+            opacity: 0.8;
+        }
+
+        .no-lesson .lesson-name {
+            color: #aac7e0;
+            font-style: italic;
+        }
+
+        /* учителя в виде иконок */
+        .teachers-strip {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+            margin-top: 20px;
+            padding: 15px 10px;
+            background: #0f2638c4;
+            border-radius: 50px;
+            border: 1px solid #2c80c0;
+        }
+
+        .teacher-tag {
+            background: #103c58;
+            border-radius: 60px;
+            padding: 10px 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border: 1px solid #5ab0ff;
+            box-shadow: 0 4px 0 #094256;
+            font-size: 15px;
+            color: white;
+            flex: 1 0 auto;
+            max-width: 100%;
+        }
+
+        .teacher-tag .emoji {
+            font-size: 24px;
+        }
+
+        .teacher-tag .name {
+            font-weight: 600;
+            color: #ffde9e;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .footer-note {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 25px;
+            font-size: 22px;
+            color: #9fcbff;
+        }
+
+        /* точки-индикаторы */
+        .dots-container {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin: 12px 0 5px;
+        }
+
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 12px;
+            background: #2f6080;
+            transition: 0.2s;
+            border: 1px solid #6ab0ff;
+        }
+
+        .dot.active {
+            background: #f5b342;
+            width: 30px;
+            box-shadow: 0 0 15px #ffc107;
+            border-color: white;
+        }
+
+        /* скрытый десктопный громоздкий текст */
+        .hide-on-mobile {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="slider-container">
+        <div class="header-title">
+            <h1>
+                <span>⚡</span> 1 «А»
+            </h1>
+            <div class="badge">
+                <p>🚀 СУПЕР</p>
+            </div>
+        </div>
+
+        <!-- навигация стрелками -->
+        <div class="day-nav">
+            <div class="nav-arrow" id="prevDay">←</div>
+            <div class="day-indicator" id="dayIndicator">
+                <div class="day-name" id="dayName">Понедельник</div>
+                <div class="day-date" id="dayDate"></div>
+            </div>
+            <div class="nav-arrow" id="nextDay">→</div>
+        </div>
+
+        <!-- точки-индикаторы (пагинация) -->
+        <div class="dots-container" id="dotsContainer"></div>
+
+        <!-- карточка текущего дня -->
+        <div class="day-card" id="dayCard">
+            <!-- сюда JS будет подгружать уроки -->
+        </div>
+
+        <!-- блок с учителями (кратко) -->
+        <div class="teachers-strip">
+            <div class="teacher-tag">
+                <span class="emoji">🇬🇧</span>
+                <span class="name">Дыскина Д.А.</span>
+            </div>
+            <div class="teacher-tag">
+                <span class="emoji">⚽</span>
+                <span class="name">Кимерова Е.А.</span>
+            </div>
+            <div class="teacher-tag">
+                <span class="emoji">🎵</span>
+                <span class="name">Гудова Е.А.</span>
+            </div>
+        </div>
+
+        <div class="footer-note">
+            <span>⭐</span>
+            <span>🏆</span>
+            <span>🚀</span>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // ---------- Данные расписания (точно по оригиналу) ----------
+            const daysData = [
+                { name: 'Понедельник', lessons: [
+                    { time: '9:00 – 9:20', name: 'Завтрак', special: true },
+                    { time: '9:20 – 10:00', name: 'Англ. яз.' },
+                    { time: '10:10 – 10:50', name: 'Чтение' },
+                    { time: '11:00 – 11:40', name: 'Математика' },
+                    { time: '11:50 – 12:30', name: 'Рус. яз.' },
+                    { time: '12:30 – 12:50', name: '🍲 Обед', special: true },
+                    { time: '12:50 – 13:30', name: 'Зан. рус. яз.' },
+                    { time: '13:40 – 14:20', name: '—' }
+                ]},
+                { name: 'Вторник', lessons: [
+                    { time: '9:00 – 9:20', name: 'Завтрак', special: true },
+                    { time: '9:20 – 10:00', name: 'Англ. яз.' },
+                    { time: '10:10 – 10:50', name: 'Чтение' },
+                    { time: '11:00 – 11:40', name: 'Математика' },
+                    { time: '11:50 – 12:30', name: 'Рус. яз.' },
+                    { time: '12:30 – 12:50', name: '🍲 Обед', special: true },
+                    { time: '12:50 – 13:30', name: 'Зан. рус. яз.' },
+                    { time: '13:40 – 14:20', name: '—' }
+                ]},
+                { name: 'Среда', lessons: [
+                    { time: '9:00 – 9:20', name: 'Завтрак', special: true },
+                    { time: '9:20 – 10:00', name: 'АФК' },
+                    { time: '10:10 – 10:50', name: 'Математика' },
+                    { time: '11:00 – 11:40', name: 'Чтение' },
+                    { time: '11:50 – 12:30', name: 'Окр. мир' },
+                    { time: '12:30 – 12:50', name: '🍲 Обед', special: true },
+                    { time: '12:50 – 13:30', name: 'Зан. матем.' },
+                    { time: '13:40 – 14:20', name: '—' }
+                ]},
+                { name: 'Четверг', lessons: [
+                    { time: '9:00 – 9:20', name: 'Завтрак', special: true },
+                    { time: '9:20 – 10:00', name: 'Чтение' },
+                    { time: '10:10 – 10:50', name: 'Музыка' },
+                    { time: '11:00 – 11:40', name: 'Рус. яз.' },
+                    { time: '11:50 – 12:30', name: 'Англ. яз.' },
+                    { time: '12:30 – 12:50', name: '🍲 Обед', special: true },
+                    { time: '12:50 – 13:30', name: 'Зан.рус. яз' },
+                    { time: '13:40 – 14:20', name: '—' }
+                ]},
+                { name: 'Пятница', lessons: [
+                    { time: '9:00 – 9:20', name: 'Завтрак', special: true },
+                    { time: '9:20 – 10:00', name: 'Окр. мир' },
+                    { time: '10:10 – 10:50', name: 'Рус. яз.' },
+                    { time: '11:00 – 11:40', name: 'Математика' },
+                    { time: '11:50 – 12:30', name: 'Технология' },
+                    { time: '12:30 – 12:50', name: '🍲 Обед', special: true },
+                    { time: '12:50 – 13:30', name: 'Зан. матем.' },
+                    { time: '13:40 – 14:20', name: 'Зан. чтен' }
+                ]}
+            ];
+
+            // текущий день (по умолчанию сегодня, но если выходной — понедельник)
+            const today = new Date().getDay(); // 0 вс, 1 пн ... 6 сб
+            let currentDayIndex = (today >= 1 && today <= 5) ? today - 1 : 0; // 0 = пн, 4 = пт
+
+            const dayNameEl = document.getElementById('dayName');
+            const dayDateEl = document.getElementById('dayDate');
+            const dayCardEl = document.getElementById('dayCard');
+            const dotsContainer = document.getElementById('dotsContainer');
+            const prevBtn = document.getElementById('prevDay');
+            const nextBtn = document.getElementById('nextDay');
+
+            // форматирование даты для выбранного дня (просто для атмосферы)
+            function getDateForWeekday(weekdayIndex) {
+                const now = new Date();
+                const todayIndex = now.getDay(); // 0 вс .. 6 сб
+                let targetDiff = weekdayIndex + 1 - todayIndex; // перевод: наш индекс (0 пн) -> js (1 пн)
+                if (todayIndex === 0) targetDiff = weekdayIndex + 1 - 7; // если сегодня вс
+                const targetDate = new Date();
+                targetDate.setDate(now.getDate() + targetDiff);
+                return targetDate.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' }).replace('.', '');
+            }
+
+            // отрисовать карточку для индекса
+            function renderDay(index) {
+                const day = daysData[index];
+                dayNameEl.textContent = day.name;
+
+                // дата примерно
+                const dateStr = getDateForWeekday(index);
+                dayDateEl.textContent = dateStr;
+
+                // построить уроки
+                let html = '';
+                day.lessons.forEach(lesson => {
+                    const specialClass = lesson.special ? 'special-lesson' : (lesson.name === '—' ? 'no-lesson' : '');
+                    html += `<div class="lesson-item ${specialClass}">
+                        <div class="lesson-time">${lesson.time}</div>
+                        <div class="lesson-name">${lesson.name}</div>
+                    </div>`;
+                });
+                dayCardEl.innerHTML = html;
+
+                // обновить точки
+                updateDots(index);
+            }
+
+            // dots / пагинация
+            function updateDots(activeIndex) {
+                let dotsHtml = '';
+                for (let i = 0; i < daysData.length; i++) {
+                    dotsHtml += `<span class="dot ${i === activeIndex ? 'active' : ''}"></span>`;
+                }
+                dotsContainer.innerHTML = dotsHtml;
+            }
+
+            // обработчики навигации
+            function nextDay() {
+                currentDayIndex = (currentDayIndex + 1) % daysData.length;
+                renderDay(currentDayIndex);
+            }
+
+            function prevDay() {
+                currentDayIndex = (currentDayIndex - 1 + daysData.length) % daysData.length;
+                renderDay(currentDayIndex);
+            }
+
+            prevBtn.addEventListener('click', prevDay);
+            nextBtn.addEventListener('click', nextDay);
+
+            // свайпы для мобильных
+            let touchstartX = 0;
+            let touchendX = 0;
+
+            dayCardEl.addEventListener('touchstart', e => {
+                touchstartX = e.changedTouches[0].screenX;
+            }, {passive: true});
+
+            dayCardEl.addEventListener('touchend', e => {
+                touchendX = e.changedTouches[0].screenX;
+                handleSwipe();
+            }, {passive: true});
+
+            function handleSwipe() {
+                const swipeThreshold = 50;
+                if (touchendX < touchstartX - swipeThreshold) {
+                    nextDay(); // свайп влево — следующий день
+                }
+                if (touchendX > touchstartX + swipeThreshold) {
+                    prevDay(); // свайп вправо — предыдущий
+                }
+            }
+
+            // также вешаем свайп на контейнер (на всякий)
+            document.querySelector('.slider-container').addEventListener('touchstart', e => {
+                touchstartX = e.changedTouches[0].screenX;
+            }, {passive: true});
+
+            document.querySelector('.slider-container').addEventListener('touchend', e => {
+                touchendX = e.changedTouches[0].screenX;
+                handleSwipe();
+            }, {passive: true});
+
+            // стартовый рендер
+            renderDay(currentDayIndex);
+        })();
+    </script>
+</body>
+</html>
